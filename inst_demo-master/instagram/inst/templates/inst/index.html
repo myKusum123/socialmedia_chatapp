@@ -1,0 +1,104 @@
+{% extends "inst/base.html" %}
+{% load static %}
+{% block content %}
+<div class="container mt-4">
+  <!-- Stories Section -->
+  <div class="row justify-content-center mb-4">
+    <div class="col-md-8">
+      <div class="d-flex align-items-center overflow-auto" style="scroll-snap-type: x mandatory; width: 100%; max-width: calc(80px * 6);">
+
+        <!-- Display Latest Story for Each User -->
+        {% for story in stories %}
+        <div class="position-relative mr-3" style="scroll-snap-align: center;">
+          <img src="{{ story.image.url }}" alt="User Story" class="rounded-circle" 
+               style="width: 80px; height: 80px; object-fit: cover; border: 2px dotted #000; padding: 4px;">
+          <div class="text-center mt-2">
+            <small>{{ story.author.user.username }}</small>
+          </div>
+        </div>
+      {% endfor %}
+
+      </div>
+      <!-- View All Stories Button -->
+      <div class="text-center mt-3">
+        <a href="{% url 'inst:view_all_stories' %}" class="btn btn-primary">View All Stories</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Posts Feed Section -->
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      {% for feedies in feeds %}
+      <div class="card mb-4">
+        <!-- Author's Profile Info -->
+        <div class="card-header d-flex align-items-center">
+          <img class="rounded-circle mr-3" src="{{ feedies.author.profile_pic.url }}" alt="Profile Image" width="50" height="50">
+          <h5 class="mb-0">
+            {% if feedies.author.user == request.user %}
+            <a href="{% url 'inst:profile_view' %}" class="text-decoration-none text-dark">
+              {{ feedies.author.user.username }}
+            </a>
+            {% else %}
+            <a href="{% url 'inst:user_profile' feedies.author.user.username %}" class="text-decoration-none text-dark">
+              {{ feedies.author.user.username }}
+            </a>
+            {% endif %}
+          </h5>
+        </div>
+
+        <!-- Post Image -->
+        <img class="card-img-top" src="{{ feedies.image.url }}" alt="Post image">
+
+        <!-- Post Body -->
+        <div class="card-body">
+          <p class="card-text">{{ feedies.caption }}</p>
+          <p class="text-muted"><small>Posted on {{ feedies.pub_date|date:"F j, Y, g:i a" }}</small></p>
+        </div>
+
+        <div class="card-footer d-flex flex-column">
+          <!-- Like/Unlike Button -->
+          <form method="post" action="{% url 'inst:toggle_like' feedies.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-link p-0">
+              {% if feedies.liked_by_user %}
+                <img src="https://img.icons8.com/ios-filled/30/like.png" alt="Liked" width="30">
+              {% else %}
+                <img src="https://img.icons8.com/ios-glyphs/30/like.png" alt="Not Liked" width="30">
+              {% endif %}
+            </button>
+          </form>
+          <span class="text-muted ml-2"><a href="{% url 'inst:post_likes' feedies.id %}">{{ feedies.like_set.count }} like{{ feedies.like_set.count|pluralize }}</a></span>
+        
+
+
+        <!-- Display Comments -->
+    <div class="card-footer">
+      <ul class="list-unstyled">
+          {% for comment in feedies.comments.all %}
+          <li class="mb-2">
+              <strong>{{ comment.user.user.username }}</strong>: {{ comment.text }}
+              <br>
+              <small class="text-muted">{{ comment.created_at|date:"F j, Y, g:i a" }}</small>
+          </li>
+          {% empty %}
+          <li>No comments yet. Be the first to comment!</li>
+          {% endfor %}
+      </ul>
+  </div>
+        <!-- Comment Section -->
+        <div class="card-footer py-3">
+          <form method="post" action="{% url 'inst:add_comment' feedies.id %}">
+            {% csrf_token %}
+            <div class="d-flex align-items-start">
+              <textarea class="form-control" name="text" rows="1" placeholder="Add a comment..." style="resize: none;"></textarea>
+              <button type="submit" class="btn btn-primary btn-sm ml-2">Post</button>
+            </div>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock content %}
